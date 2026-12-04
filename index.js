@@ -11,7 +11,7 @@ const BOT_NAME = 'SHIELD AFRICA';
 const BOT_NUMBER = '243984423708';
 const LINK_REGEX = /(https?:\/\/[^\s]+|www\.[^\s]+|chat\.whatsapp\.com\/[^\s]+|t\.me\/[^\s]+|[a-z0-9-]+\.(com|net|org|io|me|gg|xyz|co|info|biz|tv|cc|link|click|shop|top|site|online|store|app|dev|github\.io)([^\s]*))/i;
 
-const rl = readline.createInterface({
+const rl = 
   input: process.stdin,
   output: process.stdout
 });
