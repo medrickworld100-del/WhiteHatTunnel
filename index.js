@@ -2,149 +2,132 @@ const {
   default: makeWASocket,
   useMultiFileAuthState,
   DisconnectReason,
-  fetchLatestBaileysVersion
-} = require('@whiskeysockets/baileys');
-const pino = require('pino');
-const readline = require('readline');
+  fetchLatestBaileysVersion,
+  makeCacheableSignalKeyStore
+} = require("@whiskeysockets/baileys");
+const pino = require("pino");
+const express = require("express");
+const fs = require("fs");
+const config = require("./config");
 
-const BOT_NAME = 'SHIELD AFRICA';
-const BOT_NUMBER = '243984423708';
-const LINK_REGEX = /(https?:\/\/[^\s]+|www\.[^\s]+|chat\.whatsapp\.com\/[^\s]+|t\.me\/[^\s]+|[a-z0-9-]+\.(com|net|org|io|me|gg|xyz|co|info|biz|tv|cc|link|click|shop|top|site|online|store|app|dev|github\.io)([^\s]*))/i;
+const app = express();
+const PORT = process.env.PORT || 3000;
 
-const rl = 
-  input: process.stdin,
-  output: process.stdout
+app.get("/", (req, res) => {
+  res.send(`${config.botName} est actif et fonctionne parfaitement.`);
 });
 
-const question = (query) => new Promise((resolve) => rl.question(query, resolve));
+app.listen(PORT, () => {
+  console.log(`[Serveur Web] Ecoute sur le port ${PORT}`);
+});
 
-function extractText(msg) {
-  const m = msg.message;
-  if (!m) return '';
-  return (
-    m.conversation ||
-    m.extendedTextMessage?.text ||
-    m.imageMessage?.caption ||
-    m.videoMessage?.caption ||
-    m.documentMessage?.caption ||
-    ''
-  ).trim();
-}
-
-async function isBotAdmin(sock, groupJid) {
-  try {
-    const metadata = await sock.groupMetadata(groupJid);
-    const botJid = sock.user?.id ? `${sock.user.id.split(':')[0]}@s.whatsapp.net` : `${BOT_NUMBER}@s.whatsapp.net`;
-    const participant = metadata.participants.find((p) => p.id === botJid);
-    return Boolean(participant && (participant.admin === 'admin' || participant.admin === 'superadmin'));
-  } catch (err) {
-    console.error(`[${BOT_NAME}] Erreur vérification admin :`, err.message);
-    return false;
-  }
-}
+const logger = pino({ level: "silent" });
+const linkRegex = /(https?:\/\/[^\s]+)|(www\.[^\s]+)|(chat\.whatsapp\.com\/[^\s]+)|(t\.me\/[^\s]+)/i;
 
 async function startBot() {
-  const { state, saveCreds } = await useMultiFileAuthState('./auth_info');
+  const { state, saveCreds } = await useMultiFileAuthState("./auth_info");
   const { version } = await fetchLatestBaileysVersion();
 
   const sock = makeWASocket({
     version,
-    logger: pino({ level: 'silent' }),
-    auth: state,
-    printQRInTerminal: false,
-    browser: ['Ubuntu', 'Chrome', '20.0.04']
+    logger,
+    printQRInTerminal: !config.phoneNumberForPairing,
+    auth: {
+      creds: state.creds,
+      keys: makeCacheableSignalKeyStore(state.keys, logger)
+    },
+    browser: ["Ubuntu", "Chrome", "20.0.04"],
+    syncFullHistory: false
   });
 
-  sock.ev.on('creds.update', saveCreds);
-
-  if (!sock.authState.creds.registered) {
-    const phoneInput = await question(`Entrez le numéro du bot (${BOT_NUMBER}) : `);
-    const cleanPhone = (phoneInput || BOT_NUMBER).replace(/[^0-9]/g, '');
-    await new Promise((r) => setTimeout(r, 2000));
-    const code = await sock.requestPairingCode(cleanPhone);
-    console.log(`[${BOT_NAME}] Code d'appairage à 8 chiffres : ${code?.match(/.{1,4}/g)?.join('-') || code}`);
+  if (config.phoneNumberForPairing && !sock.authState.creds.registered) {
+    const cleanNumber = config.phoneNumberForPairing.replace(/[^0-9]/g, "");
+    setTimeout(async () => {
+      try {
+        const code = await sock.requestPairingCode(cleanNumber);
+        console.log("========================================");
+        console.log("VOTRE CODE DE CONNEXION WHATSAPP :", code);
+        console.log("========================================");
+      } catch (err) {
+        console.error("Erreur generation code de jumelage :", err.message);
+      }
+    }, 4000);
   }
 
-  sock.ev.on('connection.update', async (update) => {
+  sock.ev.on("creds.update", saveCreds);
+
+  sock.ev.on("connection.update", (update) => {
     const { connection, lastDisconnect } = update;
-    if (connection === 'open') {
-      console.log(`[${BOT_NAME}] Bot connecté avec succès sur WhatsApp (${BOT_NUMBER}) !`);
-    } else if (connection === 'close') {
+    if (connection === "close") {
       const statusCode = lastDisconnect?.error?.output?.statusCode;
       const shouldReconnect = statusCode !== DisconnectReason.loggedOut;
-      console.log(`[${BOT_NAME}] Connexion fermée (code ${statusCode}). Reconnexion : ${shouldReconnect}`);
+      console.log("[Connexion] Fermee. Reconnexion :", shouldReconnect);
       if (shouldReconnect) {
-        setTimeout(() => startBot(), 3000);
-      } else {
-        console.log(`[${BOT_NAME}] Session déconnectée sur WhatsApp. Supprimez auth_info et relancez pour ré-appairer.`);
+        setTimeout(startBot, 3000);
       }
+    } else if (connection === "open") {
+      console.log(`[Connexion] ${config.botName} connecte avec succes !`);
     }
   });
 
-  sock.ev.on('group-participants.update', async (event) => {
-    const { id: groupJid, participants, action } = event;
-    if (!groupJid.endsWith('@g.us')) return;
-    if (action === 'add') {
-      const adminOk = await isBotAdmin(sock, groupJid);
-      if (!adminOk) return;
-      for (const userJid of participants) {
-        const num = userJid.split('@')[0];
-        await sock.sendMessage(groupJid, {
-          text: `Bienvenue @${num} dans le groupe ! Respectez les règles et évitez tout lien non autorisé.`,
-          mentions: [userJid]
-        });
-      }
-    }
-  });
-
-  sock.ev.on('messages.upsert', async ({ messages, type }) => {
-    if (type !== 'notify') return;
+  sock.ev.on("messages.upsert", async ({ messages, type }) => {
+    if (type !== "notify") return;
     for (const msg of messages) {
-      if (!msg.message || msg.key.fromMe) continue;
-      const remoteJid = msg.key.remoteJid;
-      if (!remoteJid || !remoteJid.endsWith('@g.us')) continue;
+      try {
+        if (!msg.message || msg.key.fromMe) continue;
 
-      const text = extractText(msg);
-      const senderJid = msg.key.participant || msg.participant;
-      if (!senderJid) continue;
+        const remoteJid = msg.key.remoteJid;
+        const isGroup = remoteJid.endsWith("@g.us");
+        const sender = isGroup ? (msg.key.participant || msg.participant) : remoteJid;
 
-      if (text.toLowerCase() === '!ping') {
-        await sock.sendMessage(remoteJid, { text: `🏓 ${BOT_NAME} est actif et connecté.` }, { quoted: msg });
-        continue;
-      }
+        const text =
+          msg.message.conversation ||
+          msg.message.extendedTextMessage?.text ||
+          msg.message.imageMessage?.caption ||
+          msg.message.videoMessage?.caption ||
+          "";
 
-      if (LINK_REGEX.test(text)) {
-        const adminOk = await isBotAdmin(sock, remoteJid);
-        if (!adminOk) {
-          console.log(`[${BOT_NAME}] Lien détecté dans ${remoteJid}, mais le bot n'est pas admin.`);
-          continue;
+        if (isGroup) {
+          // 1. Reaction automatique
+          if (config.autoReact && text.trim().length > 0) {
+            await sock.sendMessage(remoteJid, {
+              react: { text: config.reactionEmoji, key: msg.key }
+            }).catch(() => {});
+          }
+
+          // 2. Anti-lien + Expulsion
+          if (config.autoDeleteLinks && linkRegex.test(text)) {
+            const metadata = await sock.groupMetadata(remoteJid);
+            const admins = metadata.participants
+              .filter((p) => p.admin === "admin" || p.admin === "superadmin")
+              .map((p) => p.id);
+
+            const isSenderAdmin = admins.includes(sender);
+            const botId = sock.user.id.split(":")[0] + "@s.whatsapp.net";
+            const isBotAdmin = admins.includes(botId);
+
+            if (config.allowAdminsLinks && isSenderAdmin) continue;
+
+            if (isBotAdmin) {
+              await sock.sendMessage(remoteJid, { delete: msg.key });
+              if (config.autoBanOnLink && !isSenderAdmin) {
+                await sock.groupParticipantsUpdate(remoteJid, [sender], "remove");
+              }
+            }
+          }
+        } else {
+          // Reponse en message prive
+          if (text.toLowerCase() === "ping" || text.toLowerCase() === ".menu") {
+            await sock.sendMessage(remoteJid, {
+              text: `*${config.botName}* est en ligne.\nModeration de groupe active (Anti-lien, Auto-ban, Reactions).`
+            });
+          }
         }
-        try {
-          await sock.sendMessage(remoteJid, { delete: msg.key });
-          await sock.groupParticipantsUpdate(remoteJid, [senderJid], 'remove');
-          const senderNum = senderJid.split('@')[0];
-          await sock.sendMessage(remoteJid, {
-            text: `🛡️ *${BOT_NAME}* : Lien supprimé et membre retiré (@${senderNum}) : les liens ne sont pas autorisés ici.`,
-            mentions: [senderJid]
-          });
-        } catch (err) {
-          console.error(`[${BOT_NAME}] Erreur modération :`, err.message);
-        }
+      } catch (e) {
+        console.error("Erreur traitement message :", e.message);
       }
     }
   });
 }
 
-startBot().catch((err) => {
-  console.error(`[${BOT_NAME}] Erreur critique :`, err);
-});
-const http = require('http');
-const server = http.createServer((req, res) => {
-  res.writeHead(200, { 'Content-Type': 'text/plain' });
-  res.end('Bot is running');
-});
-const PORT = process.env.PORT || 3000;
-server.listen(PORT, () => {
-  console.log(`Server listening on port ${PORT}`);
-});
-
+startBot();
