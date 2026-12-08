@@ -1,85 +1,163 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TURBO TUNNELING</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WhiteHatTunnel — Liens Officiels</title>
   <style>
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
+
     body {
-      background-color: #0b0e14;
-      color: #ffffff;
-      display: flex;
-      justify-content: center;
-      align-items: center;
       min-height: 100vh;
-      padding: 20px;
+      background: radial-gradient(circle at top, #132238 0%, #090d16 70%);
+      color: #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
     }
+
     .container {
-      background-color: #151a24;
-      border: 1px solid #262e3d;
-      border-radius: 16px;
-      padding: 32px 24px;
       width: 100%;
-      max-width: 400px;
-      text-align: center;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+      max-width: 440px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 20px;
+      padding: 28px 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
     }
-    h1 {
-      color: #f59e0b;
-      font-size: 24px;
-      letter-spacing: 1px;
-      margin-bottom: 10px;
+
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
     }
-    p {
-      color: #9ca3af;
+
+    h1 {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
       font-size: 14px;
-      margin-bottom: 28px;
+      color: #94a3b8;
+      margin-bottom: 22px;
+      line-height: 1.45;
     }
-    .btn {
-      display: block;
-      width: 100%;
-      padding: 16px;
-      margin-bottom: 16px;
-      border-radius: 12px;
+
+    .links {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .link-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       text-decoration: none;
-      color: #ffffff;
-      font-weight: bold;
-      font-size: 16px;
-      transition: transform 0.1s ease, opacity 0.2s ease;
+      color: #f8fafc;
+      background: #1e293b;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 14px;
+      padding: 14px 16px;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
     }
-    .btn:active {
-      transform: scale(0.98);
+
+    .link-card:hover {
+      transform: translateY(-2px);
+      border-color: #38bdf8;
+      background: #243349;
     }
-    .btn-telegram {
-      background-color: #0088cc;
-      box-shadow: 0 4px 14px rgba(0, 136, 204, 0.4);
+
+    .link-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
     }
-    .btn-whatsapp {
-      background-color: #25d366;
-      box-shadow: 0 4px 14px rgba(37, 211, 102, 0.4);
-      margin-bottom: 0;
+
+    .link-platform {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #38bdf8;
+    }
+
+    .link-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .arrow {
+      font-size: 18px;
+      color: #94a3b8;
+      margin-left: 12px;
+    }
+
+    .footer {
+      margin-top: 22px;
+      text-align: center;
+      font-size: 12px;
+      color: #64748b;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>TURBO TUNNELING</h1>
-    <p>Rejoignez nos communautés officielles</p>
-    
-    <a href="https://t.me/phoenixnetworkafrica" target="_blank" rel="noopener noreferrer" class="btn btn-telegram">
-      Rejoindre sur Telegram
-    </a>
-    
-    <a href="https://chat.whatsapp.com/I4ucMqslR1N8a2foMaTcGZ?s=cl&p=a&iam=2" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp">
-      Rejoindre sur WhatsApp
-    </a>
-  </div>
+  <main class="container">
+    <span class="badge">Accès Centralisé</span>
+    <h1>WhiteHatTunnel</h1>
+    <p class="subtitle">Choisis un canal ou un groupe Telegram ou WhatsApp pour accéder aux mises à jour.</p>
+
+    <div class="links">
+      <a class="link-card" href="https://t.me/phoenixnetworkafrica" target="_blank" rel="noopener noreferrer">
+        <div class="link-info">
+          <span class="link-platform">Telegram • Canal</span>
+          <span class="link-title">Phoenix Network Africa</span>
+        </div>
+        <span class="arrow">→</span>
+      </a>
+
+      <a class="link-card" href="https://t.me/+1ttuV0jQs1hjY2M0" target="_blank" rel="noopener noreferrer">
+        <div class="link-info">
+          <span class="link-platform">Telegram • Groupe</span>
+          <span class="link-title">Groupe Telegram Officiel</span>
+        </div>
+        <span class="arrow">→</span>
+      </a>
+
+      <a class="link-card" href="https://chat.whatsapp.com/I4ucMqslR1N8a2foMaTcGZ?s=cl&p=a&iam=2" target="_blank" rel="noopener noreferrer">
+        <div class="link-info">
+          <span class="link-platform">WhatsApp • Groupe</span>
+          <span class="link-title">Groupe WhatsApp Officiel</span>
+        </div>
+        <span class="arrow">→</span>
+      </a>
+
+      <a class="link-card" href="https://whatsapp.com/channel/0029VbEWRkJGehEMa8mGut1A" target="_blank" rel="noopener noreferrer">
+        <div class="link-info">
+          <span class="link-platform">WhatsApp • Chaîne</span>
+          <span class="link-title">Chaîne WhatsApp Officielle</span>
+        </div>
+        <span class="arrow">→</span>
+      </a>
+    </div>
+
+    <p class="footer">Partage ce lien unique pour regrouper tous tes accès.</p>
+  </main>
 </body>
 </html>
